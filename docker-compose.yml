@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env  # Загружаем переменные из .env файла
+    depends_on:
+      - db
+    networks:
+      - qa-network
+
+  db:
+    image: postgres:13
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env  # Загружаем переменные из .env файла
+    ports:
+      - "5432:5432"
+    networks:
+      - qa-network
+
+volumes:
+  postgres_data:
+
+networks:
+  qa-network:
+    driver: bridge
